@@ -174,15 +174,47 @@ body {
   flex-direction: column;
   padding: 18px 14px;
   overflow-y: auto;
+  overflow-x: hidden;
+  transition: width 0.18s cubic-bezier(0.2, 0, 0, 1), padding 0.18s cubic-bezier(0.2, 0, 0, 1);
 }
 
 .sidebar-header {
-  margin-bottom: 14px;
-  padding: 6px 8px 16px;
+  position: relative;
+  margin-bottom: 10px;
+  padding: 2px 8px 12px;
   border-bottom: 1px solid var(--sidebar-border);
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.sidebar-collapse-btn {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-xs);
+  border: 1px solid rgba(250, 247, 242, 0.12);
+  background: rgba(250, 247, 242, 0.06);
+  color: var(--text-on-sidebar-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease, transform 0.18s ease;
+}
+
+.sidebar-collapse-btn:hover {
+  background: rgba(250, 247, 242, 0.14);
+  color: var(--text-on-sidebar);
+}
+
+.sidebar-collapse-btn i,
+.sidebar-collapse-btn svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.18s ease;
 }
 
 .brand-wrapper {
@@ -201,7 +233,7 @@ body {
 }
 
 .sidebar-logo {
-  height: 86px;
+  height: 54px;
   width: auto;
   max-width: 100%;
   display: block;
@@ -209,7 +241,7 @@ body {
 }
 
 .sidebar-logo.is-compact {
-  height: 58px;
+  height: 40px;
 }
 
 .navbar-logo {
@@ -266,10 +298,18 @@ body {
   text-align: left;
 }
 
-.nav-item i {
+.nav-item i,
+.nav-item svg {
   width: 20px;
   height: 20px;
-  opacity: 0.8;
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.nav-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .nav-item:hover {
@@ -306,6 +346,138 @@ body {
 
 .user-badge-info strong {
   color: var(--text-on-sidebar);
+}
+
+/* Collapsible Icon-Rail Sidebar (Opsi A — iPad Air 2 Landscape & Desktop Toggle) */
+@media (min-width: 901px) {
+  .app-layout.sidebar-collapsed .sidebar {
+    width: 72px;
+    padding: 12px 10px;
+  }
+
+  .app-layout.sidebar-collapsed .sidebar-header {
+    flex-direction: column;
+    gap: 8px;
+    padding: 0 0 10px;
+    margin-bottom: 8px;
+  }
+
+  .app-layout.sidebar-collapsed .sidebar-logo {
+    height: 36px;
+  }
+
+  .app-layout.sidebar-collapsed .sidebar-collapse-btn {
+    position: static;
+    width: 44px;
+    height: 34px;
+  }
+
+  .app-layout.sidebar-collapsed .sidebar-collapse-btn i,
+  .app-layout.sidebar-collapsed .sidebar-collapse-btn svg {
+    transform: rotate(180deg);
+  }
+
+  .app-layout.sidebar-collapsed .sidebar-nav {
+    gap: 4px;
+    align-items: center;
+  }
+
+  .app-layout.sidebar-collapsed .nav-label {
+    width: 32px;
+    height: 1px;
+    margin: 6px auto;
+    padding: 0;
+    font-size: 0;
+    line-height: 0;
+    overflow: hidden;
+    background: var(--sidebar-border);
+  }
+
+  .app-layout.sidebar-collapsed .nav-item {
+    position: relative;
+    width: 48px;
+    min-height: 44px;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+  }
+
+  .app-layout.sidebar-collapsed .nav-item .nav-text {
+    display: none;
+  }
+
+  .app-layout.sidebar-collapsed .nav-stock-badge {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    margin-left: 0;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    font-size: 11px;
+  }
+
+  .app-layout.sidebar-collapsed .sidebar-footer {
+    padding-top: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .app-layout.sidebar-collapsed .user-badge-info {
+    display: none;
+  }
+}
+
+/* Keep full expanded sidebar 100% visible without clipping on 768px-tall iPad Air 2 Landscape */
+@media (min-width: 901px) and (max-height: 820px) {
+  .sidebar {
+    padding: 12px 12px;
+  }
+
+  .sidebar-header {
+    padding: 0 6px 10px;
+    margin-bottom: 6px;
+  }
+
+  .sidebar-logo {
+    height: 44px;
+  }
+
+  .sidebar-nav {
+    gap: 3px;
+  }
+
+  .nav-label {
+    margin: 8px 0 2px 8px;
+    font-size: 11px;
+  }
+
+  .nav-item {
+    min-height: 44px;
+    padding: 8px 12px;
+    font-size: 13.5px;
+  }
+
+  .sidebar-footer {
+    padding-top: 10px;
+  }
+
+  .user-badge-info {
+    padding: 6px 10px;
+    margin-bottom: 6px;
+  }
+}
+
+/* iPad Air 2 Landscape POS Width Balance (901px–1180px) */
+@media (min-width: 901px) and (max-width: 1180px) {
+  .pos-products-area {
+    padding: 14px 16px;
+  }
+
+  .pos-cart-area {
+    width: 316px;
+  }
 }
 
 /* --------------------------------------------------
@@ -1336,16 +1508,6 @@ body {
   .metrics-row {
     grid-template-columns: 1fr;
   }
-
-  .service-filter-tabs {
-    width: 100%;
-    display: flex;
-  }
-
-  .service-tab-btn {
-    flex: 1;
-    justify-content: center;
-  }
 }
 
 /* --------------------------------------------------
@@ -1438,25 +1600,37 @@ body {
 /* Segmented Control Filter Bar (Safari 15 / iPad Air 2 Ready) */
 .pos-filters {
   display: inline-flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   padding: 4px;
   background: var(--surface-subtle);
   border: 1px solid var(--border-color);
-  border-radius: 10px;
-  box-shadow: inset 0 1px 2px rgba(35, 26, 22, 0.05);
+  border-radius: 12px;
+  box-shadow: inset 0 1px 2px rgba(35, 26, 22, 0.045);
   flex: 0 1 auto;
   min-width: 0;
   max-width: 100%;
-  min-height: 44px;
+  min-height: 46px;
   margin-bottom: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 6px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.pos-filters::-webkit-scrollbar {
+  display: none;
 }
 
 .filter-btn {
-  min-height: 36px;
+  min-height: 38px;
   padding: 0 13px;
-  border-radius: 7px;
+  border-radius: 8px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-secondary);
@@ -1465,10 +1639,11 @@ body {
   line-height: 1;
   letter-spacing: -0.01em;
   white-space: nowrap;
-  flex-shrink: 0;
+  flex: 0 0 auto;
+  scroll-snap-align: start;
   cursor: pointer;
   font-family: inherit;
-  transition: background-color 0.16s cubic-bezier(0.2, 0, 0, 1), color 0.16s ease, box-shadow 0.16s ease;
+  transition: background-color 0.16s cubic-bezier(0.2, 0, 0, 1), color 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1482,23 +1657,25 @@ body {
   width: 14px;
   height: 14px;
   flex-shrink: 0;
-  opacity: 0.85;
+  opacity: 0.8;
   pointer-events: none;
+  transition: opacity 0.16s ease;
 }
 
 .filter-btn:hover:not(.active) {
-  background: rgba(35, 26, 22, 0.06);
+  background: rgba(35, 26, 22, 0.055);
   color: var(--text-main);
 }
 
 .filter-btn:active:not(.active) {
-  background: rgba(35, 26, 22, 0.12);
+  background: rgba(35, 26, 22, 0.11);
 }
 
 .filter-btn.active {
   background: var(--primary);
   color: #FFFFFF;
-  border-color: var(--primary);
+  border-color: rgba(115, 0, 21, 0.24);
+  font-weight: 700;
   box-shadow: 0 1px 3px rgba(176, 0, 32, 0.28), 0 1px 1px rgba(35, 26, 22, 0.12);
 }
 
@@ -1521,23 +1698,20 @@ body {
 
 @media (max-width: 640px) {
   .pos-filters {
-    width: 100%;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 4px;
+    min-height: 46px;
   }
 
   .filter-btn {
-    width: 100%;
-    min-height: 40px;
-    padding: 0 8px;
-    font-size: 12px;
-    gap: 4px;
+    min-height: 36px;
+    padding: 0 10px;
+    font-size: 12.5px;
+    gap: 5px;
   }
 
   .filter-btn i,
   .filter-btn svg {
-    display: none;
+    width: 13.5px;
+    height: 13.5px;
   }
 }
 
@@ -1678,7 +1852,7 @@ body {
 
 .order-type-btn {
   flex: 1;
-  min-height: 38px;
+  min-height: 42px;
   border: 1px solid var(--border-color);
   background: var(--surface);
   border-radius: var(--radius-sm);
@@ -1696,53 +1870,90 @@ body {
   border-color: var(--text-main);
 }
 
-/* Service Filter Tabs (History & Reports Separation - shadcn ToggleGroup) */
+/* Service Filter Tabs (History & Reports Separation - Single-Row Segmented Rail) */
 .service-filter-tabs {
   display: inline-flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   background: var(--surface-subtle);
   padding: 4px;
-  border-radius: var(--radius-md);
+  border-radius: 12px;
   border: 1px solid var(--border-color);
+  box-shadow: inset 0 1px 2px rgba(35, 26, 22, 0.045);
   margin-bottom: 16px;
+  min-width: 0;
   max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 6px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.service-filter-tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .service-tab-btn {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  justify-content: center;
+  gap: 6px;
   min-height: 38px;
-  padding: 6px 14px;
-  border-radius: var(--radius-sm);
+  padding: 0 13px;
+  border-radius: 8px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-secondary);
   font-family: inherit;
   font-size: 13px;
   font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.01em;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color 0.16s cubic-bezier(0.2, 0, 0, 1), color 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
   white-space: nowrap;
+  flex: 0 0 auto;
+  scroll-snap-align: start;
   user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.service-tab-btn:hover {
+.service-tab-btn i,
+.service-tab-btn svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  opacity: 0.78;
+  pointer-events: none;
+  transition: opacity 0.16s ease, color 0.16s ease;
+}
+
+.service-tab-btn:hover:not(.active) {
+  background: rgba(35, 26, 22, 0.055);
   color: var(--text-main);
+}
+
+.service-tab-btn:active:not(.active) {
+  background: rgba(35, 26, 22, 0.10);
 }
 
 .service-tab-btn.active {
   background: var(--surface);
   color: var(--primary);
-  border-color: var(--border-color);
-  box-shadow: 0 1px 3px rgba(35, 26, 22, 0.08);
+  font-weight: 700;
+  border-color: rgba(35, 26, 22, 0.08);
+  box-shadow: 0 1px 3px rgba(35, 26, 22, 0.10), 0 1px 1px rgba(35, 26, 22, 0.04);
 }
 
 .service-tab-btn.active i,
 .service-tab-btn.active svg {
   color: var(--primary);
+  opacity: 1;
 }
 
 /* Export & Print Report Modal Radio Cards */
@@ -2097,6 +2308,19 @@ body {
   border-bottom: none;
 }
 
+@media (max-width: 1120px) {
+  .data-table th {
+    padding: 10px 10px;
+    font-size: 11px;
+    letter-spacing: 0.02em;
+  }
+
+  .data-table td {
+    padding: 11px 10px;
+    font-size: 12.5px;
+  }
+}
+
 .status-badge {
   display: inline-flex;
   align-items: center;
@@ -2287,6 +2511,77 @@ body {
 }
 
 /* Payment Modal Specifics & Tablet Keypad */
+.modal-payment-card {
+  max-width: 480px;
+}
+
+.payment-modal-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.payment-summary-col,
+.payment-numpad-col {
+  min-width: 0;
+}
+
+.payment-change-row {
+  margin-top: 10px;
+  background: var(--bg-color);
+  border: 1px solid var(--border-color);
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+}
+
+.payment-change-row span:first-child {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.payment-change-row span:last-child {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+/* 2-Column Landscape Payment Modal (Fits 100% inside 768px iPad Air 2 height, zero scroll) */
+@media (min-width: 720px) {
+  .modal-payment-card:not(.is-non-cash) {
+    max-width: 720px;
+    padding: 20px 22px;
+  }
+
+  .modal-payment-card:not(.is-non-cash) .payment-modal-grid {
+    grid-template-columns: 1.08fr 0.92fr;
+    gap: 18px;
+    align-items: stretch;
+  }
+
+  .modal-payment-card:not(.is-non-cash) .payment-numpad-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-left: 18px;
+    border-left: 1px solid var(--border-subtle);
+  }
+
+  .modal-payment-card:not(.is-non-cash) .tablet-numpad {
+    margin-top: 0;
+    gap: 8px;
+  }
+
+  .modal-payment-card:not(.is-non-cash) .btn-numpad {
+    min-height: 50px;
+    font-size: 17px;
+  }
+
+  .modal-payment-card.is-non-cash {
+    max-width: 440px;
+  }
+}
+
 .payment-total-box {
   background: var(--bg-color);
   border-radius: var(--radius-md);
@@ -2723,11 +3018,11 @@ body {
 
   .pos-header {
     flex-direction: column;
-    align-items: stretch;
+    align-items: flex-start;
   }
 
   .pos-filters {
-    width: 100%;
+    max-width: 100%;
   }
 
   .search-box {
@@ -3844,11 +4139,12 @@ body {
 
 .cb-divisi-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 
 .cb-divisi-btn {
+  min-width: 0;
   min-height: 38px;
   padding: 6px 10px;
   border-radius: var(--radius-sm);
@@ -4332,6 +4628,7 @@ body {
 /* Tahap 1: Denominasi Uang Fisik */
 .cb-denom-header {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-start;
   gap: 8px;
@@ -4410,11 +4707,12 @@ body {
 
 .cb-denom-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px 10px;
 }
 
 .cb-denom-item {
+  min-width: 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -5230,12 +5528,14 @@ body {
   background: var(--primary-hover);
 }
 
-/* Responsive Breakpoints */
-@media (max-width: 980px) {
+/* Responsive Breakpoints (1180px covers iPad Air 2 Landscape 1024px with 240px sidebar) */
+@media (max-width: 1180px) {
   .cb-workspace-grid {
     grid-template-columns: 1fr;
   }
+}
 
+@media (max-width: 980px) {
   .cb-audit-kpi-grid {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -5270,8 +5570,44 @@ body {
 
 @media (max-width: 680px) {
   .service-tab-btn {
-    min-height: 44px;
+    min-height: 36px;
+    padding: 0 10px;
+    font-size: 12.5px;
+    gap: 5px;
   }
+}
+
+/* Directional scroll-edge fade cues for overflowing horizontal segmented rails */
+.pos-filters[data-scroll-left="true"]::before,
+.service-filter-tabs[data-scroll-left="true"]::before,
+.inv-tabs-bar[data-scroll-left="true"]::before {
+  content: "";
+  position: sticky;
+  left: -4px;
+  z-index: 2;
+  align-self: stretch;
+  flex: 0 0 26px;
+  width: 26px;
+  margin-right: -29px;
+  border-radius: 8px 0 0 8px;
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--surface-subtle) 18%, rgba(242, 236, 225, 0) 100%);
+}
+
+.pos-filters[data-scroll-right="true"]::after,
+.service-filter-tabs[data-scroll-right="true"]::after,
+.inv-tabs-bar[data-scroll-right="true"]::after {
+  content: "";
+  position: sticky;
+  right: -4px;
+  z-index: 2;
+  align-self: stretch;
+  flex: 0 0 28px;
+  width: 28px;
+  margin-left: -31px;
+  border-radius: 0 8px 8px 0;
+  pointer-events: none;
+  background: linear-gradient(270deg, var(--surface-subtle) 18%, rgba(242, 236, 225, 0) 100%);
 }
 
 /* History Date & Period Filter Bar */
@@ -7407,46 +7743,71 @@ body {
 /* shadcn-style Segmented TabsList */
 .inv-tabs-bar {
   display: inline-flex;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   padding: 4px;
-  background: #EDE5DA;
+  background: var(--surface-subtle);
   border: 1px solid var(--border-color);
-  border-radius: 11px;
+  border-radius: 12px;
+  box-shadow: inset 0 1px 2px rgba(35, 26, 22, 0.045);
   margin-bottom: 16px;
+  min-width: 0;
   max-width: 100%;
   overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 6px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.inv-tabs-bar::-webkit-scrollbar {
+  display: none;
 }
 
 .inv-tab-btn {
   appearance: none;
-  border: none;
+  border: 1px solid transparent;
   background: transparent;
   color: var(--text-secondary);
   font-family: inherit;
   font-size: 13px;
   font-weight: 600;
-  padding: 9px 16px;
-  min-height: 40px;
+  line-height: 1;
+  padding: 0 14px;
+  min-height: 38px;
   border-radius: 8px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  justify-content: center;
+  gap: 6px;
   white-space: nowrap;
-  transition: background-color 0.08s ease, color 0.08s ease, box-shadow 0.08s ease;
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+  transition: background-color 0.16s cubic-bezier(0.2, 0, 0, 1), color 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.inv-tab-btn:hover:not(.active) {
+  background: rgba(35, 26, 22, 0.055);
+  color: var(--text-main);
 }
 
 .inv-tab-btn svg {
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
 }
 
 .inv-tab-btn.active {
   background: var(--surface);
-  color: var(--text-main);
+  color: var(--primary);
   font-weight: 700;
-  box-shadow: 0 1px 2px rgba(35, 26, 22, 0.08);
+  border-color: rgba(35, 26, 22, 0.08);
+  box-shadow: 0 1px 3px rgba(35, 26, 22, 0.10), 0 1px 1px rgba(35, 26, 22, 0.04);
 }
 
 .inv-tab-panel {

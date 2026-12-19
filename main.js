@@ -391,6 +391,7 @@ const navItems = document.querySelectorAll('.nav-item[data-target]');
 const pageViews = document.querySelectorAll('.page-view');
 const drawerMenu = document.getElementById('drawer-menu');
 const orderRefInput = document.getElementById('order-reference');
+let sidebarUserOverride = null; // null = auto (icon-rail on POS for iPad landscape 901..1180px)
 
 // --- Auth / Login Logic with Role-Based Access ---
 function applyUserSession(user) {
@@ -417,6 +418,7 @@ function applyUserSession(user) {
   }
   if (typeof renderInventoryPage === 'function') renderInventoryPage();
   if (typeof updateNavStockBadge === 'function') updateNavStockBadge();
+  if (typeof syncSidebarRailForViewport === 'function') syncSidebarRailForViewport();
 }
 
 function handleLogin() {
@@ -537,7 +539,8 @@ navItems.forEach(item => {
       syncStoreProfileUI();
       updateStorageUsageMeter();
     }
-    
+
+    syncSidebarRailForViewport(target);
     drawerMenu.classList.remove('show');
   });
 });
@@ -995,6 +998,16 @@ let currentTotal = 0;
 let paymentMethod = 'TUNAI';
 let cashInputValue = '';
 
+function syncPaymentMethodVisibility(method) {
+  const isCash = method === 'TUNAI';
+  const card = document.querySelector('#modal-payment .modal-payment-card');
+  const numpadCol = document.getElementById('cash-input-section');
+  const cashFields = document.getElementById('payment-cash-fields');
+  if (card) card.classList.toggle('is-non-cash', !isCash);
+  if (numpadCol) numpadCol.style.display = isCash ? '' : 'none';
+  if (cashFields) cashFields.style.display = isCash ? '' : 'none';
+}
+
 document.getElementById('btn-checkout').addEventListener('click', () => {
   if (cart.length === 0) return showToast('Pilih menu terlebih dahulu!', 'error');
   
@@ -1006,7 +1019,7 @@ document.getElementById('btn-checkout').addEventListener('click', () => {
   paymentMethod = 'TUNAI';
   document.querySelectorAll('.pay-method').forEach(btn => btn.classList.remove('active'));
   document.querySelector('.pay-method[data-method="TUNAI"]').classList.add('active');
-  document.getElementById('cash-input-section').style.display = 'block';
+  syncPaymentMethodVisibility(paymentMethod);
   
   cashInputValue = currentTotal.toString();
   updateCashDisplay();
@@ -1091,7 +1104,7 @@ document.querySelectorAll('.pay-method').forEach(btn => {
     document.querySelectorAll('.pay-method').forEach(b => b.classList.remove('active'));
     e.currentTarget.classList.add('active');
     paymentMethod = e.currentTarget.dataset.method;
-    document.getElementById('cash-input-section').style.display = paymentMethod === 'TUNAI' ? 'block' : 'none';
+    syncPaymentMethodVisibility(paymentMethod);
   });
 });
 
@@ -7405,6 +7418,86 @@ document.getElementById('btn-save-recipe')?.addEventListener('click', () => {
   closeModal('modal-recipe-editor');
   showToast(`Resep "${prod.name}" (${prod.recipe.length} bahan) berhasil disimpan`, 'success');
 });
+
+function updateSegmentedRailScrollCue(rail) {
+  if (!rail) return;
+  const maxScroll = rail.scrollWidth - rail.clientWidth;
+  if (maxScroll <= 2) {
+    rail.removeAttribute('data-scroll-left');
+    rail.removeAttribute('data-scroll-right');
+    return;
+  }
+  rail.setAttribute('data-scroll-left', rail.scrollLeft > 4 ? 'true' : 'false');
+  rail.setAttribute('data-scroll-right', rail.scrollLeft < maxScroll - 4 ? 'true' : 'false');
+}
+
+function initSegmentedRailScrollCues() {
+  const rails = document.querySelectorAll('.pos-filters, .service-filter-tabs, .inv-tabs-bar');
+  const refreshAll = () => rails.forEach(updateSegmentedRailScrollCue);
+  rails.forEach((rail) => {
+    rail.addEventListener('scroll', () => updateSegmentedRailScrollCue(rail), { passive: true });
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(() => updateSegmentedRailScrollCue(rail)).observe(rail);
+    }
+  });
+  window.addEventListener('resize', refreshAll, { passive: true });
+  requestAnimationFrame(refreshAll);
+}
+
+document.addEventListener('click', (e) => {
+  const tabBtn = e.target.closest('.pos-filters .filter-btn, .service-filter-tabs .service-tab-btn, .inv-tabs-bar .inv-tab-btn');
+  if (!tabBtn) return;
+  const rail = tabBtn.parentElement;
+  if (!rail || rail.scrollWidth <= rail.clientWidth + 2) return;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  try {
+    tabBtn.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest', inline: 'center' });
+  } catch (_) {
+    tabBtn.scrollIntoView(false);
+  }
+  requestAnimationFrame(() => updateSegmentedRailScrollCue(rail));
+});
+
+function applySidebarCollapsedState(collapsed) {
+  const layout = document.getElementById('main-app');
+  const toggleBtn = document.getElementById('btn-toggle-sidebar');
+  if (!layout) return;
+  layout.classList.toggle('sidebar-collapsed', Boolean(collapsed));
+  if (toggleBtn) {
+    toggleBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    toggleBtn.setAttribute('title', collapsed ? 'Lebarkan sidebar' : 'Ciutkan sidebar jadi ikon');
+    toggleBtn.setAttribute('aria-label', collapsed ? 'Lebarkan sidebar' : 'Ciutkan sidebar jadi ikon');
+  }
+  requestAnimationFrame(() => {
+    document.querySelectorAll('.pos-filters, .service-filter-tabs, .inv-tabs-bar').forEach(updateSegmentedRailScrollCue);
+  });
+}
+
+function syncSidebarRailForViewport(activeTarget) {
+  const isTabletLandscape = window.innerWidth >= 901 && window.innerWidth <= 1180;
+  const currentTarget = activeTarget || document.querySelector('.nav-item.active[data-target]')?.dataset.target || 'dashboard';
+  if (!isTabletLandscape) {
+    applySidebarCollapsedState(sidebarUserOverride === true);
+    return;
+  }
+  if (sidebarUserOverride !== null) {
+    applySidebarCollapsedState(sidebarUserOverride);
+    return;
+  }
+  applySidebarCollapsedState(currentTarget === 'pos');
+}
+
+document.getElementById('btn-toggle-sidebar')?.addEventListener('click', () => {
+  const layout = document.getElementById('main-app');
+  const nextCollapsed = !layout?.classList.contains('sidebar-collapsed');
+  sidebarUserOverride = nextCollapsed;
+  applySidebarCollapsedState(nextCollapsed);
+});
+
+window.addEventListener('resize', () => syncSidebarRailForViewport(), { passive: true });
+
+initSegmentedRailScrollCues();
+syncSidebarRailForViewport();
 
 syncStoreProfileUI();
 updateStorageUsageMeter();

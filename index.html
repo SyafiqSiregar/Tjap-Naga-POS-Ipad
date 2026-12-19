@@ -59,6 +59,9 @@
         <!-- Desktop Header (Clean Centered Heritage Logo on Espresso Rail) -->
         <div class="sidebar-header desktop-only">
           <img src="./tjap-naga-logo-light.png" alt="Kopi Tjap Naga" class="sidebar-logo">
+          <button type="button" class="sidebar-collapse-btn" id="btn-toggle-sidebar" title="Ciutkan / lebarkan sidebar" aria-label="Ciutkan atau lebarkan sidebar" aria-expanded="true">
+            <i data-lucide="panel-left-close" aria-hidden="true"></i>
+          </button>
         </div>
         
         <!-- Mobile Drawer Header -->
@@ -69,38 +72,46 @@
         
         <nav class="sidebar-nav">
           <div class="nav-label desktop-only">Operasional</div>
-          <button class="nav-item admin-only active" data-target="dashboard">
-            <i data-lucide="layout-dashboard"></i> Dashboard
+          <button class="nav-item admin-only active" data-target="dashboard" title="Dashboard" aria-label="Dashboard">
+            <i data-lucide="layout-dashboard" aria-hidden="true"></i>
+            <span class="nav-text">Dashboard</span>
           </button>
-          <button class="nav-item" data-target="pos">
-            <i data-lucide="shopping-bag"></i> Kasir (POS)
+          <button class="nav-item" data-target="pos" title="Kasir (POS)" aria-label="Kasir (POS)">
+            <i data-lucide="shopping-bag" aria-hidden="true"></i>
+            <span class="nav-text">Kasir (POS)</span>
           </button>
-          <button class="nav-item admin-only" data-target="menu-manage">
-            <i data-lucide="coffee"></i> Kelola Menu
+          <button class="nav-item admin-only" data-target="menu-manage" title="Kelola Menu" aria-label="Kelola Menu">
+            <i data-lucide="coffee" aria-hidden="true"></i>
+            <span class="nav-text">Kelola Menu</span>
           </button>
-          <button class="nav-item" data-target="inventory" id="nav-btn-inventory">
-            <i data-lucide="package"></i>
-            <span>Bahan Baku</span>
+          <button class="nav-item" data-target="inventory" id="nav-btn-inventory" title="Bahan Baku" aria-label="Bahan Baku">
+            <i data-lucide="package" aria-hidden="true"></i>
+            <span class="nav-text">Bahan Baku</span>
             <span class="nav-stock-badge" id="nav-stock-alert-badge" style="display:none;">0</span>
           </button>
           
           <div class="nav-label desktop-only">Data & Rekap</div>
-          <button class="nav-item" data-target="history">
-            <i data-lucide="receipt"></i> Riwayat Transaksi
+          <button class="nav-item" data-target="history" title="Riwayat Transaksi" aria-label="Riwayat Transaksi">
+            <i data-lucide="receipt" aria-hidden="true"></i>
+            <span class="nav-text">Riwayat Transaksi</span>
           </button>
-          <button class="nav-item" data-target="expense">
-            <i data-lucide="wallet"></i> Biaya Operasional
+          <button class="nav-item" data-target="expense" title="Biaya Operasional" aria-label="Biaya Operasional">
+            <i data-lucide="wallet" aria-hidden="true"></i>
+            <span class="nav-text">Biaya Operasional</span>
           </button>
-          <button class="nav-item admin-only" data-target="reports">
-            <i data-lucide="bar-chart-3"></i> Laporan Omset
+          <button class="nav-item admin-only" data-target="reports" title="Laporan Omset" aria-label="Laporan Omset">
+            <i data-lucide="bar-chart-3" aria-hidden="true"></i>
+            <span class="nav-text">Laporan Omset</span>
           </button>
-          <button class="nav-item admin-only" data-target="settings">
-            <i data-lucide="sliders"></i> Pengaturan &amp; Backup
+          <button class="nav-item admin-only" data-target="settings" title="Pengaturan & Backup" aria-label="Pengaturan & Backup">
+            <i data-lucide="sliders" aria-hidden="true"></i>
+            <span class="nav-text">Pengaturan &amp; Backup</span>
           </button>
           
           <div class="nav-label desktop-only admin-only">Sistem & Akses</div>
-          <button class="nav-item admin-only" data-target="users" id="nav-btn-users">
-            <i data-lucide="users"></i> Manajemen Anggota
+          <button class="nav-item admin-only" data-target="users" id="nav-btn-users" title="Manajemen Anggota" aria-label="Manajemen Anggota">
+            <i data-lucide="users" aria-hidden="true"></i>
+            <span class="nav-text">Manajemen Anggota</span>
           </button>
         </nav>
         
@@ -109,8 +120,9 @@
             <span>Operator</span>
             <strong id="current-user-role">Admin</strong>
           </div>
-          <button class="nav-item danger" id="btn-logout">
-            <i data-lucide="log-out"></i> Keluar
+          <button class="nav-item danger" id="btn-logout" title="Keluar" aria-label="Keluar">
+            <i data-lucide="log-out" aria-hidden="true"></i>
+            <span class="nav-text">Keluar</span>
           </button>
         </div>
       </aside>
@@ -895,7 +907,7 @@
                   <th>Tipe / Ket</th>
                   <th>Total</th>
                   <th>Metode</th>
-                  <th style="text-align:right; min-width: 130px;">Aksi</th>
+                  <th style="text-align:right; min-width: 96px;">Aksi</th>
                 </tr>
               </thead>
               <tbody id="table-history">
@@ -1652,32 +1664,44 @@
 
   <!-- Modal Pembayaran (Dengan Tablet On-Screen Numpad) -->
   <div class="modal-overlay" id="modal-payment">
-    <div class="modal-card">
+    <div class="modal-card modal-payment-card">
       <h3>Konfirmasi Pembayaran</h3>
-      <div class="payment-total-box">
-        <span class="overview-header-label">Total Pembayaran</span>
-        <h2 id="payment-total-amount">Rp 0</h2>
-      </div>
-      <div class="form-group" style="margin-top: 14px;">
-        <label>Metode Pembayaran</label>
-        <div class="payment-methods">
-          <button class="pay-method active" data-method="TUNAI"><i data-lucide="banknote"></i> Tunai</button>
-          <button class="pay-method" data-method="QRIS"><i data-lucide="qr-code"></i> QRIS</button>
-          <button class="pay-method" data-method="TRANSFER"><i data-lucide="credit-card"></i> Transfer</button>
-        </div>
-      </div>
 
-      <div id="cash-input-section">
-        <div class="form-group">
-          <label>Uang Diterima (Rp)</label>
-          <div class="input-with-prefix">
-            <span>Rp</span>
-            <input type="text" id="input-cash-amount" placeholder="0" readonly>
+      <div class="payment-modal-grid">
+        <div class="payment-summary-col">
+          <div class="payment-total-box">
+            <span class="overview-header-label">Total Pembayaran</span>
+            <h2 id="payment-total-amount" class="font-numeric">Rp 0</h2>
           </div>
-          <div class="quick-cash-btns" id="quick-cash-container">
-            <!-- Rendered dynamically -->
+
+          <div class="form-group" style="margin-top: 12px; margin-bottom: 12px;">
+            <label>Metode Pembayaran</label>
+            <div class="payment-methods">
+              <button class="pay-method active" data-method="TUNAI"><i data-lucide="banknote"></i> Tunai</button>
+              <button class="pay-method" data-method="QRIS"><i data-lucide="qr-code"></i> QRIS</button>
+              <button class="pay-method" data-method="TRANSFER"><i data-lucide="credit-card"></i> Transfer</button>
+            </div>
           </div>
-          
+
+          <div id="payment-cash-fields" class="payment-cash-fields">
+            <div class="form-group" style="margin-bottom: 10px;">
+              <label>Uang Diterima (Rp)</label>
+              <div class="input-with-prefix">
+                <span>Rp</span>
+                <input type="text" id="input-cash-amount" class="font-numeric" placeholder="0" readonly>
+              </div>
+              <div class="quick-cash-btns" id="quick-cash-container">
+                <!-- Rendered dynamically -->
+              </div>
+            </div>
+            <div class="summary-row payment-change-row">
+              <span>Kembalian</span>
+              <span id="payment-change" class="font-numeric">Rp 0</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="cash-input-section" class="payment-numpad-col">
           <!-- Tablet On-Screen Numpad for Speed -->
           <div class="tablet-numpad">
             <button class="btn-numpad" onclick="appendNumpad('1')">1</button>
@@ -1696,10 +1720,6 @@
             <button class="btn-numpad" onclick="appendNumpad('000')">000</button>
             <button class="btn-numpad action" onclick="setExactCash()">Pas</button>
           </div>
-        </div>
-        <div class="summary-row" style="margin-top:12px; background:var(--bg-color); padding:8px 12px; border-radius:var(--radius-sm);">
-          <span style="font-size:13px; font-weight:600;">Kembalian</span>
-          <span id="payment-change" style="font-size:15px; font-weight:700; color:var(--text-main);">Rp 0</span>
         </div>
       </div>
 
