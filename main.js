@@ -369,6 +369,7 @@ function saveIngredients() { saveStorage(STORAGE_KEYS.INGREDIENTS, ingredients);
 function saveStockLogs() { saveStorage(STORAGE_KEYS.STOCK_LOGS, stockLogs); updateStorageUsageMeter(); }
 
 window.closeModal = function(modalId) {
+  if (typeof window.closeActiveNagaSelect === 'function') window.closeActiveNagaSelect();
   document.getElementById(modalId)?.classList.remove('show');
 };
 
@@ -5793,6 +5794,10 @@ function updateDashboardStats() {
 // --------------------------------------------------
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
+    if (document.querySelector('.naga-select.is-open')) {
+      if (typeof window.closeActiveNagaSelect === 'function') window.closeActiveNagaSelect();
+      return;
+    }
     document.querySelectorAll('.modal-overlay.show').forEach(m => m.classList.remove('show'));
     if (drawerMenu) drawerMenu.classList.remove('show');
   }
@@ -7397,6 +7402,7 @@ window.openRecipeEditor = function(productId) {
   });
 
   updateRecipeEditorPreview();
+  if (typeof window.enhanceAllNagaSelects === 'function') window.enhanceAllNagaSelects(rowsWrap);
   if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
   document.getElementById('modal-recipe-editor').classList.add('show');
 };
@@ -7412,6 +7418,7 @@ document.getElementById('btn-add-recipe-row')?.addEventListener('click', () => {
     el.addEventListener('input', updateRecipeEditorPreview);
   });
   rowsWrap.appendChild(newRow);
+  if (typeof window.enhanceAllNagaSelects === 'function') window.enhanceAllNagaSelects(newRow);
   if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
   updateRecipeEditorPreview();
 });
@@ -7510,6 +7517,230 @@ document.getElementById('btn-toggle-sidebar')?.addEventListener('click', () => {
 
 window.addEventListener('resize', () => syncSidebarRailForViewport(), { passive: true });
 
+let activeNagaSelectCloser = null;
+window.closeActiveNagaSelect = function() {
+  if (typeof activeNagaSelectCloser === 'function') {
+    const fn = activeNagaSelectCloser;
+    activeNagaSelectCloser = null;
+    fn();
+  }
+};
+
+function enhanceNativeSelect(sel) {
+  if (!sel || sel.dataset.nagaEnhanced === '1') return;
+  // Skip explicitly hidden utility selects unless inside inventory/modal forms
+  const rawInlineStyle = (sel.getAttribute('style') || '').replace(/\s+/g, '').toLowerCase();
+  if (rawInlineStyle.includes('display:none')) return;
+
+  sel.dataset.nagaEnhanced = '1';
+  sel.classList.add('naga-native-select');
+  sel.setAttribute('tabindex', '-1');
+  sel.setAttribute('aria-hidden', 'true');
+
+  const wrap = document.createElement('div');
+  wrap.className = 'naga-select';
+
+  const trigger = document.createElement('button');
+  trigger.type = 'button';
+  trigger.className = 'naga-select-trigger';
+  trigger.setAttribute('aria-haspopup', 'listbox');
+  trigger.setAttribute('aria-expanded', 'false');
+  const lbl = sel.getAttribute('aria-label');
+  if (lbl) trigger.setAttribute('aria-label', lbl);
+  trigger.disabled = Boolean(sel.disabled);
+
+  const labelSpan = document.createElement('span');
+  labelSpan.className = 'naga-select-label';
+  const chev = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  chev.setAttribute('viewBox', '0 0 24 24');
+  chev.setAttribute('aria-hidden', 'true');
+  chev.setAttribute('class', 'naga-select-chevron');
+  chev.innerHTML = '<polyline points="6 9 12 15 18 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+  trigger.append(labelSpan, chev);
+
+  const menu = document.createElement('div');
+  menu.className = 'naga-select-menu';
+  menu.setAttribute('role', 'listbox');
+  menu.hidden = true;
+
+  const searchIn = document.createElement('input');
+  searchIn.type = 'search';
+  searchIn.className = 'naga-select-search';
+  searchIn.placeholder = 'Cari pilihan...';
+  searchIn.setAttribute('aria-label', 'Cari pilihan dropdown');
+
+  const listEl = document.createElement('div');
+  listEl.className = 'naga-select-list';
+  menu.append(searchIn, listEl);
+  wrap.append(trigger, menu);
+
+  sel.parentNode.insertBefore(wrap, sel.nextSibling);
+
+  let isOpen = false;
+  let searchTerm = '';
+  let raised = [];
+
+  function syncLabel() {
+    const opt = sel.options[sel.selectedIndex] || sel.options[0];
+    labelSpan.textContent = opt ? opt.textContent.trim() : 'Pilih...';
+    trigger.disabled = Boolean(sel.disabled);
+  }
+
+  function renderMenuOptions() {
+    listEl.replaceChildren();
+    const opts = Array.from(sel.options);
+    searchIn.hidden = opts.length < 6;
+    const q = searchTerm.trim().toLowerCase();
+    const filtered = q ? opts.filter(o => o.textContent.toLowerCase().includes(q)) : opts;
+
+    if (!filtered.length) {
+      const empty = document.createElement('div');
+      empty.className = 'naga-select-empty';
+      empty.textContent = 'Tidak ada pilihan cocok.';
+      listEl.appendChild(empty);
+      return;
+    }
+
+    filtered.forEach(opt => {
+      const isSelected = opt.value === sel.value;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'naga-select-opt';
+      btn.setAttribute('role', 'option');
+      btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+
+      const txt = document.createElement('span');
+      txt.className = 'naga-select-opt-text';
+      txt.textContent = opt.textContent.trim();
+      btn.appendChild(txt);
+
+      if (isSelected) {
+        const chk = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        chk.setAttribute('viewBox', '0 0 24 24');
+        chk.setAttribute('width', '15');
+        chk.setAttribute('height', '15');
+        chk.setAttribute('aria-hidden', 'true');
+        chk.innerHTML = '<polyline points="20 6 9 17 4 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
+        btn.appendChild(chk);
+      }
+
+      btn.addEventListener('click', () => {
+        const changed = sel.value !== opt.value;
+        sel.value = opt.value;
+        closeMenu();
+        trigger.focus();
+        if (changed) sel.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      listEl.appendChild(btn);
+    });
+  }
+
+  function onOutside(e) {
+    if (!wrap.isConnected || (!wrap.contains(e.target) && e.target !== sel)) {
+      closeMenu();
+    }
+  }
+
+  function openMenu() {
+    if (sel.disabled || isOpen) return;
+    window.closeActiveNagaSelect();
+
+    const trigRect = trigger.getBoundingClientRect();
+    const scrollParent = wrap.closest('.inv-modal-body, .modal-card');
+    const needsScroll = Boolean(scrollParent && scrollParent.scrollHeight > scrollParent.clientHeight + 2);
+    const bounds = needsScroll ? scrollParent.getBoundingClientRect() : { top: 0, bottom: window.innerHeight };
+    const spaceBelow = Math.min(bounds.bottom, window.innerHeight) - trigRect.bottom;
+    const spaceAbove = trigRect.top - Math.max(bounds.top, 0);
+    const openUp = spaceBelow < 235 && spaceAbove > spaceBelow;
+    const chosenSpace = openUp ? spaceAbove : spaceBelow;
+
+    wrap.classList.toggle('is-up', openUp);
+    wrap.classList.toggle('is-tight', chosenSpace < 275);
+
+    searchTerm = '';
+    searchIn.value = '';
+    renderMenuOptions();
+
+    isOpen = true;
+    wrap.classList.add('is-open');
+    raised = [
+      wrap.closest('.form-group'),
+      wrap.closest('.inv-form-row-2'),
+      wrap.closest('.form-row-2col'),
+      wrap.closest('.inv-recipe-row'),
+    ].filter(Boolean);
+    raised.forEach(n => n.classList.add('has-open-select'));
+    if (scrollParent && !needsScroll) {
+      scrollParent.classList.add('naga-no-clip');
+    }
+
+    menu.hidden = false;
+    trigger.setAttribute('aria-expanded', 'true');
+    activeNagaSelectCloser = closeMenu;
+    document.addEventListener('pointerdown', onOutside, true);
+
+    if (scrollParent && needsScroll) menu.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    if (!searchIn.hidden && window.matchMedia && !window.matchMedia('(pointer: coarse)').matches) {
+      setTimeout(() => searchIn.focus(), 10);
+    } else {
+      const selBtn = listEl.querySelector('[aria-selected="true"]');
+      if (selBtn) selBtn.scrollIntoView({ block: 'nearest' });
+    }
+  }
+
+  function closeMenu() {
+    if (!isOpen) return;
+    isOpen = false;
+    wrap.classList.remove('is-open', 'is-up', 'is-tight');
+    raised.forEach(n => n.classList.remove('has-open-select'));
+    raised = [];
+    const scrollParent = wrap.closest('.inv-modal-body, .modal-card');
+    if (scrollParent) scrollParent.classList.remove('naga-no-clip');
+    menu.hidden = true;
+    trigger.setAttribute('aria-expanded', 'false');
+    document.removeEventListener('pointerdown', onOutside, true);
+    if (activeNagaSelectCloser === closeMenu) activeNagaSelectCloser = null;
+  }
+
+  trigger.addEventListener('click', () => (isOpen ? closeMenu() : openMenu()));
+  searchIn.addEventListener('input', () => {
+    searchTerm = searchIn.value;
+    renderMenuOptions();
+  });
+
+  // Intercept programmatic .value updates so custom label stays in sync
+  const protoDesc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+  if (protoDesc) {
+    Object.defineProperty(sel, 'value', {
+      configurable: true,
+      get() {
+        return protoDesc.get.call(this);
+      },
+      set(val) {
+        protoDesc.set.call(this, val);
+        syncLabel();
+        if (isOpen) renderMenuOptions();
+      },
+    });
+  }
+
+  sel.addEventListener('change', syncLabel);
+  if (typeof MutationObserver !== 'undefined') {
+    new MutationObserver(() => {
+      syncLabel();
+      if (isOpen) renderMenuOptions();
+    }).observe(sel, { childList: true, attributes: true, attributeFilter: ['disabled'] });
+  }
+
+  syncLabel();
+}
+
+window.enhanceAllNagaSelects = function(root = document) {
+  if (!root || !root.querySelectorAll) return;
+  root.querySelectorAll('select').forEach(enhanceNativeSelect);
+};
+
+window.enhanceAllNagaSelects(document);
 initSegmentedRailScrollCues();
 syncSidebarRailForViewport();
 
