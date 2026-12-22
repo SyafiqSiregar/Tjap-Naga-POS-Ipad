@@ -95,6 +95,7 @@ const STORAGE_KEYS = {
   INGREDIENTS: 'tjapnaga_pos_ingredients_v1',
   STOCK_LOGS: 'tjapnaga_pos_stock_logs_v1',
   INVENTORY_SEEDED: 'tjapnaga_pos_inventory_seeded_v2',
+  PRICE_MIGRATION_20261222: 'tjapnaga_pos_prices_migrated_20261222',
   CLEAN_INITIAL: 'tjapnaga_pos_clean_slate_v1'
 };
 
@@ -304,6 +305,19 @@ try {
       products = DEFAULT_NAGA_PRODUCTS.map(normalizeProduct);
     }
     localStorage.setItem(STORAGE_KEYS.INVENTORY_SEEDED, 'true');
+  }
+  if (!localStorage.getItem(STORAGE_KEYS.PRICE_MIGRATION_20261222)) {
+    const officialPriceByKey = new Map(
+      DEFAULT_NAGA_PRODUCTS.map(dp => [`${dp.id}:${dp.name.toLowerCase()}`, dp.price])
+    );
+    products = products.map(p => {
+      const key = `${p.id}:${String(p.name || '').toLowerCase()}`;
+      if (officialPriceByKey.has(key)) {
+        return { ...p, price: officialPriceByKey.get(key) };
+      }
+      return p;
+    });
+    localStorage.setItem(STORAGE_KEYS.PRICE_MIGRATION_20261222, 'true');
   }
 } catch (_) {}
 saveStorage(STORAGE_KEYS.PRODUCTS, products);
