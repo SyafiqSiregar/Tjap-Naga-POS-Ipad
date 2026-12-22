@@ -74,7 +74,7 @@ export const DEFAULT_NAGA_PRODUCTS = [
     ]
   },
   {
-    id: 2, name: 'Kanan', price: 20000, costPrice: 8000, category: 'KOPI',
+    id: 2, name: 'Kanan', price: 15000, costPrice: 8000, category: 'KOPI',
     recipe: [
       { ingredientId: 'ing_kopi_reyhan', qty: 8 },
       { ingredientId: 'ing_krimer', qty: 15 },
@@ -83,7 +83,7 @@ export const DEFAULT_NAGA_PRODUCTS = [
     ]
   },
   {
-    id: 3, name: 'Kiri', price: 22000, costPrice: 9000, category: 'KOPI',
+    id: 3, name: 'Kiri', price: 18000, costPrice: 9000, category: 'KOPI',
     recipe: [
       { ingredientId: 'ing_kopi_reyhan', qty: 8 },
       { ingredientId: 'ing_krimer', qty: 15 },
@@ -93,7 +93,7 @@ export const DEFAULT_NAGA_PRODUCTS = [
     ]
   },
   {
-    id: 4, name: 'Butterscotch', price: 24000, costPrice: 10500, category: 'KOPI',
+    id: 4, name: 'Butterscotch', price: 20000, costPrice: 10500, category: 'KOPI',
     recipe: [
       { ingredientId: 'ing_kopi_reyhan', qty: 8 },
       { ingredientId: 'ing_krimer', qty: 15 },
@@ -104,7 +104,7 @@ export const DEFAULT_NAGA_PRODUCTS = [
     ]
   },
   {
-    id: 5, name: 'Caramel', price: 24000, costPrice: 10500, category: 'KOPI',
+    id: 5, name: 'Caramel', price: 20000, costPrice: 10500, category: 'KOPI',
     recipe: [
       { ingredientId: 'ing_kopi_reyhan', qty: 8 },
       { ingredientId: 'ing_krimer', qty: 15 },
@@ -115,7 +115,7 @@ export const DEFAULT_NAGA_PRODUCTS = [
     ]
   },
   {
-    id: 6, name: 'Dirty Latte', price: 26000, costPrice: 11500, category: 'KOPI',
+    id: 6, name: 'Dirty Latte', price: 28000, costPrice: 11500, category: 'KOPI',
     recipe: [
       { ingredientId: 'ing_susu_destilasi', qty: 100 },
       { ingredientId: 'ing_wp_cair', qty: 20 },
@@ -123,21 +123,21 @@ export const DEFAULT_NAGA_PRODUCTS = [
     ]
   },
   {
-    id: 7, name: 'Magic', price: 25000, costPrice: 10500, category: 'KOPI',
+    id: 7, name: 'Magic', price: 20000, costPrice: 10500, category: 'KOPI',
     recipe: [
       { ingredientId: 'ing_kopi_harimau', qty: 17 },
       { ingredientId: 'ing_uht', qty: 140 }
     ]
   },
   {
-    id: 8, name: 'Latte', price: 23000, costPrice: 9500, category: 'KOPI',
+    id: 8, name: 'Latte', price: 20000, costPrice: 9500, category: 'KOPI',
     recipe: [
       { ingredientId: 'ing_kopi_harimau', qty: 9 },
       { ingredientId: 'ing_uht', qty: 140 }
     ]
   },
   {
-    id: 9, name: 'Americano Harimau (Macan Tumbang)', price: 20000, costPrice: 7000, category: 'KOPI',
+    id: 9, name: 'Americano Harimau (Macan Tumbang)', price: 18000, costPrice: 7000, category: 'KOPI',
     recipe: [
       { ingredientId: 'ing_kopi_harimau', qty: 17 }
     ]
@@ -166,7 +166,7 @@ export const DEFAULT_NAGA_PRODUCTS = [
     ]
   },
   {
-    id: 13, name: 'Montblack', price: 27000, costPrice: 11500, category: 'KOPI',
+    id: 13, name: 'Montblack', price: 25000, costPrice: 11500, category: 'KOPI',
     recipe: [
       { ingredientId: 'ing_kopi_shaka', qty: 9 },
       { ingredientId: 'ing_orange_jus', qty: 70 },
@@ -175,7 +175,7 @@ export const DEFAULT_NAGA_PRODUCTS = [
     ]
   },
   {
-    id: 14, name: 'Matcha', price: 24000, costPrice: 10000, category: 'NON_KOPI',
+    id: 14, name: 'Matcha', price: 18000, costPrice: 10000, category: 'NON_KOPI',
     recipe: [
       { ingredientId: 'ing_matcha', qty: 15 },
       { ingredientId: 'ing_skm', qty: 10 },
@@ -183,7 +183,7 @@ export const DEFAULT_NAGA_PRODUCTS = [
     ]
   },
   {
-    id: 15, name: 'Matcha Berry', price: 26000, costPrice: 11500, category: 'NON_KOPI',
+    id: 15, name: 'Matcha Berry', price: 20000, costPrice: 11500, category: 'NON_KOPI',
     recipe: [
       { ingredientId: 'ing_matcha', qty: 15 },
       { ingredientId: 'ing_skm', qty: 10 },
@@ -192,7 +192,7 @@ export const DEFAULT_NAGA_PRODUCTS = [
     ]
   },
   {
-    id: 16, name: 'Coklat', price: 22000, costPrice: 9000, category: 'NON_KOPI',
+    id: 16, name: 'Coklat', price: 18000, costPrice: 9000, category: 'NON_KOPI',
     recipe: [
       { ingredientId: 'ing_coklat', qty: 15 },
       { ingredientId: 'ing_skm', qty: 10 },
@@ -200,7 +200,7 @@ export const DEFAULT_NAGA_PRODUCTS = [
     ]
   },
   {
-    id: 17, name: 'Coklat Caramel', price: 25000, costPrice: 11000, category: 'NON_KOPI',
+    id: 17, name: 'Coklat Caramel', price: 20000, costPrice: 11000, category: 'NON_KOPI',
     recipe: [
       { ingredientId: 'ing_coklat', qty: 13 },
       { ingredientId: 'ing_caramel', qty: 15 },
@@ -210,7 +210,7 @@ export const DEFAULT_NAGA_PRODUCTS = [
     ]
   },
   {
-    id: 18, name: 'Telang Berry', price: 24000, costPrice: 9500, category: 'NON_KOPI',
+    id: 18, name: 'Telang Berry', price: 18000, costPrice: 9500, category: 'NON_KOPI',
     recipe: [
       { ingredientId: 'ing_strawberry', qty: 15 },
       { ingredientId: 'ing_mint', qty: 10 },
@@ -220,7 +220,7 @@ export const DEFAULT_NAGA_PRODUCTS = [
     ]
   },
   {
-    id: 19, name: 'Kunyit Asam', price: 20000, costPrice: 7500, category: 'NON_KOPI',
+    id: 19, name: 'Kunyit Asam', price: 15000, costPrice: 7500, category: 'NON_KOPI',
     recipe: [
       { ingredientId: 'ing_kunyit_asam', qty: 160 },
       { ingredientId: 'ing_gula_cair', qty: 30 },
@@ -228,7 +228,7 @@ export const DEFAULT_NAGA_PRODUCTS = [
     ]
   },
   {
-    id: 20, name: 'Lemon Sereh', price: 20000, costPrice: 7500, category: 'NON_KOPI',
+    id: 20, name: 'Lemon Sereh', price: 18000, costPrice: 7500, category: 'NON_KOPI',
     recipe: [
       { ingredientId: 'ing_lemon_sereh', qty: 140 },
       { ingredientId: 'ing_gula_cair', qty: 30 },
